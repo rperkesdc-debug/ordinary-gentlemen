@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0d4a2d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="The OGs">
+<title>The League Of Ordinary Gentlemen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clubhouse, confident, plain. IDEA: the hand-hung tournament leaderboard + a pencil scorecard.
+   PICTURE: the live leaderboard itself, white slats on fairway green, red under-par numbers.
+   COLOUR/TYPE: fairway green dominant, scorecard white, flag red accent; Barlow Condensed numerals, Source Sans body.
+   LAYOUT: green masthead with this week's card, tabs, one calm column of content up to 1100px. */
+:root{color-scheme:light dark;--g:#0d4a2d;--g2:light-dark(#e6efe8,#15281e);--bg:light-dark(#f4f6f2,#0b130f);--card:light-dark(#fff,#13201a);--ink:light-dark(#14201a,#e9f0eb);--mut:light-dark(#5b6a61,#9db0a4);--line:light-dark(#d9e1db,#26382d);--red:light-dark(#c4152b,#ff6b78);--gold:#f2c230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.num,h1,h2,.tab{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer;font-weight:600}
+button.pri{background:var(--g);color:#fff;border-color:var(--g)}button:disabled{opacity:.5;cursor:default}
+input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:8px 10px;width:100%}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.red{color:var(--red)}.mut{color:var(--mut)}.sm{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--g);color:#fff;padding:22px 0 0}
+#seas select{width:auto;min-height:38px;margin:0 0 14px;background:#ffffff1a;color:#fff;border-color:#ffffff55}#seas option{color:#000}.ck{display:flex;gap:10px;align-items:center;margin:6px 0}.ck input{width:22px;min-height:22px}#who button{min-height:36px;background:transparent;color:#fff;border-color:#ffffff66;margin-left:6px}header h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:700}
+.wk{display:flex;flex-wrap:wrap;gap:8px 22px;margin:10px 0 16px;font-size:16px;opacity:.95}
+.wk b{font-family:"Barlow Condensed",sans-serif;font-size:20px;letter-spacing:.2px}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;background:transparent;border:0;color:#cfe3d6;font-size:19px;padding:10px 16px;border-radius:10px 10px 0 0;min-height:46px}
+.tab[aria-current=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px"><h1 id="lname">The League Of Ordinary Gentlemen</h1><div id="who"></div></div>
+  <div class="wk" id="wkline"><span>Loading league…</span></div>
+  <div id="seas"></div>
+  <nav id="nav" aria-label="Sections"></nav>
+</div></header>
+
+<style>
+main{padding:22px 0 60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.bar select{width:auto}
+h2{font-size:30px;line-height:1.05;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.note{background:var(--g2);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.lb{background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.lh,.lr{display:grid;grid-template-columns:44px minmax(0,1fr) 54px 74px 74px;align-items:center;gap:8px;padding:10px 14px}
+.lh{background:var(--g);color:#fff;font:600 13px "Source Sans 3",sans-serif;text-transform:none}
+.lh span:nth-child(n+3),.lr>span:nth-child(n+3){text-align:right}
+.lr{border-top:1px solid var(--line);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;border-radius:0;text-align:left;font-weight:400;min-height:58px}
+.lr .num{font-size:24px;font-weight:700}
+.pos{font:700 22px "Barlow Condensed",sans-serif;color:var(--mut)}
+.tn{font-weight:700;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl{font-size:13px;color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mine{background:var(--g2)}
+.sc{overflow-x:auto;padding:4px 14px 14px;border-top:1px dashed var(--line)}
+.sc table{border-collapse:collapse;font:500 17px "Barlow Condensed",sans-serif;min-width:520px;width:100%}
+.sc td,.sc th{padding:5px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.sc th:first-child,.sc td:first-child{text-align:left;font-family:"Source Sans 3";font-size:13px;color:var(--mut)}
+.skin{background:var(--gold);color:#222;border-radius:50%;display:inline-block;min-width:26px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.stat{font:700 clamp(30px,6vw,44px)/1 "Barlow Condensed",sans-serif}
+.holes{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.holes label{display:block;text-align:center;font-size:13px;color:var(--mut)}
+.holes input{text-align:center;font:700 22px "Barlow Condensed",sans-serif;padding:4px 0}
+.hl{background:var(--gold);color:#222;border-radius:6px;font-weight:700}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end}
+.form label{font-size:14px;color:var(--mut);display:grid;gap:4px}
+table.t{width:100%;border-collapse:collapse}table.t td,table.t th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+table.t .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;min-height:32px}.venmo{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:24px;background:#008cff;color:#fff;font-weight:700;text-decoration:none}.venmo:hover{background:#0074d4}.pay{border:2px solid var(--g)}#ant{font:15px/1.5 "Source Sans 3",sans-serif;resize:vertical}#pv[hidden]{display:none!important}#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+@media(max-width:600px){.lh,.lr{grid-template-columns:34px minmax(0,1fr) 40px 56px 58px;padding:10px}.lr .num{font-size:21px}.holes{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<main class="wrap" id="main"><p class="mut">Loading the leaderboard…</p></main>
+<footer class="wrap" style="padding-bottom:40px"><div id="cbox" hidden class="sm mut"><button id="clog" class="sm">Commissioner sign-in</button> <span id="cmsg"></span></div></footer>
+<div id="toast" role="status"></div>
+<div id="pv" hidden style="position:fixed;inset:0;background:#000c;display:grid;place-items:center;padding:16px;z-index:9"><div style="max-width:min(900px,100%);text-align:right"><button id="pvx" class="pri">Close</button><img alt="Scorecard photo" style="display:block;max-width:100%;max-height:80vh;margin-top:8px;border-radius:8px"><p style="color:#fff"></p></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== SETUP: paste your Firebase web config and your commissioner email below ===== */
+const FIREBASE_CONFIG={apiKey:"AIzaSyAEJQsyXQcgcYLY3CrIWGFEQg-c14Pu5C8",authDomain:"sim-golf-league-32ad7.firebaseapp.com",projectId:"sim-golf-league-32ad7",appId:"1:141631041035:web:36e8259c59241a2e8f610e"};
+const COMMISSIONER_EMAIL="rperkesdc@gmail.com";
+/* ================================================================================ */
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,1400/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);let q=.75,u=c.toDataURL('image/jpeg',q);while(u.length>900000&&q>.3){q-=.15;u=c.toDataURL('image/jpeg',q)}URL.revokeObjectURL(img.src);u.length>1000000?rej(new Error('too big')):res(u)};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+async function boot(){if(!window.firebase||FIREBASE_CONFIG.apiKey==='PASTE')return{db:null,noDb:'This league app is not connected to its database yet. Paste the Firebase settings into index.html (see SETUP at the top of the script).'};
+ firebase.initializeApp(FIREBASE_CONFIG);const auth=firebase.auth(),fs=firebase.firestore();
+ await new Promise(r=>{const u=auth.onAuthStateChanged(()=>{u();r()})});if(!auth.currentUser)await auth.signInAnonymously();
+ const u=auth.currentUser,owner=!!u&&!u.isAnonymous&&(u.email||'').toLowerCase()===COMMISSIONER_EMAIL.toLowerCase();
+ const box=document.getElementById('cbox');box.hidden=false;
+ if(owner){box.innerHTML='Commissioner signed in · <button id="cout" class="sm">Sign out</button>';document.getElementById('cout').onclick=async()=>{await auth.signOut();location.reload()}}
+ else document.getElementById('clog').onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());location.reload()}catch(e){document.getElementById('cmsg').textContent='Sign-in didn\'t finish. Try again.'}};
+ return{db:fs,owner,sample:null,pdf:true,
+  uid:u.uid,upload:async(f,key,meta)=>{const data=await shrink(f);await fs.doc('photos/'+key).set({data,ts:Date.now(),...(meta||{})});return key},
+  photo:async id=>(await fs.doc('photos/'+id).get()).data()?.data,
+  note:'Share this site\'s link. Anyone who opens it can see the leaderboard, and any team can sign up and sign in with its team name and PIN. Only you, signed in with your Google account, can see this tab.'}}
+</script>
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DPAR=[4,4,3,5,4,4,3,4,5],DSI=[3,5,9,1,4,6,8,7,2];
+const FMT={scramble:'2-person scramble',bestball:'Best ball',alternate:'Alternate shot',greensome:'Greensome',chapman:'Chapman (Pinehurst)',texas:'Texas scramble',worstball:'Worst-ball scramble',shamble:'Shamble',aggregate:'Aggregate (both balls count)'};
+const TWO=['bestball','shamble','aggregate'],isTwo=f=>TWO.includes(f),pmul=f=>f==='aggregate'?2:1;
+const HOW={scramble:'Both players tee off, pick the best shot, and both play their next shot from that spot. Repeat until the ball is holed. One team score per hole. Team strokes: 35% of the lower 9-hole handicap + 15% of the higher.',
+ bestball:'Each player plays their own ball the whole hole. Enter both scores; the lower net score on each hole is the team score. Each player gets 85% of their own 9-hole handicap.',
+ alternate:'One ball per team. Players take turns hitting it: one tees off on odd holes, the other on even holes, and you alternate every shot after that. One team score per hole. Team strokes: 50% of the two 9-hole handicaps combined.',
+ greensome:'Both players tee off and the team picks the better drive. The player whose drive was NOT picked hits the second shot, then you alternate shots until the ball is holed. One team score per hole. Team strokes: 60% of the lower 9-hole handicap + 40% of the higher.',
+ chapman:'Both players tee off, then swap: each hits a second shot from their partner\'s drive. Pick the better of the two second shots; the player who did NOT hit it plays the third shot, then alternate until holed. One team score per hole. Team strokes: 60% of the lower 9-hole handicap + 40% of the higher.',
+ texas:'Played like a normal scramble (both hit, pick the best shot, both play from there), with one rule: each player\'s tee shot must be used at least 3 times over the 9 holes. Track it on your scorecard. One team score per hole. Team strokes: 35% of the lower + 15% of the higher.',
+ worstball:'Both players hit every shot, but the team must play its next shots from the WORSE of the two. Keep going until both players hole out; the team score is the worse ball holed. One team score per hole. Team strokes: 90% of the two 9-hole handicaps combined.',
+ shamble:'Both players tee off and the team picks the best drive. From there each player plays their own ball into the hole. Enter both scores; the lower net score is the team score. Each player gets 80% of their own 9-hole handicap.',
+ aggregate:'Each player plays their own ball the whole hole and BOTH scores count: the team score is the two net scores added together, against a par of twice the course par. Enter both scores. Each player gets 100% of their own 9-hole handicap.'};
+const PTS=[10,8,6,5,4,3,2,1];
+const P={};
+const DEF='The League Of Ordinary Gentlemen';
+const S={sid:'main',L:{},seasons:null,unsub:[],loaded:{},cfg:{},weeks:{},teams:{},scores:{},ledger:[],me:null,owner:false,db:null,assets:null,sample:null,ok:false,view:'board',wk:null,sort:'net',open:{},entryKey:''};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const num=x=>(x===''||x==null||isNaN(+x)||+x<=0)?null:+x;
+const money=v=>(v<0?'−$':'$')+Math.abs(v).toFixed(2);
+const tp=v=>v===0?'E':v>0?'+'+v:String(v);
+const tpc=v=>v<0?'red':'';
+
+/* ---------- calendar ---------- */
+function startDate(){const s=S.cfg.start;if(!/^\d{4}-\d\d-\d\d$/.test(s||''))return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function wkStart(n){const d=startDate();if(!d)return null;d.setDate(d.getDate()+7*(n-1));return d}
+function curWeek(){const d=startDate();if(!d)return 0;const now=new Date();if(now<d)return 0;for(let n=8;n>=1;n--)if(now>=wkStart(n))return now>=wkStart(9)?9:n;return 0}
+const closed=n=>curWeek()>n;
+function left(n){const ms=wkStart(n+1)-new Date();if(ms<=0)return'closed';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d}d ${h}h left`:`${h}h ${m}m left`}
+const fmtD=d=>d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+
+/* ---------- handicaps & scoring ---------- */
+const h9=i=>Math.max(0,Math.round((+i||0)/2));
+function lgH(tid,which,n){const t=S.teams[tid],base=h9(which==='a'?t?.p1?.hcp:t?.p2?.hcp);if(S.cfg.autoHcp===false)return{h:base,r:0,base};const ds=[];
+ for(let m=1;m<n&&m<=8;m++){const w=wkInfo(m);if(!isTwo(w.format))continue;const v=(S.scores['w'+m+'_'+tid]?.[which]||[]).slice(0,9).map(num);if(v.length<9||v.some(x=>x==null))continue;ds.push(v.reduce((a,b)=>a+b,0)-w.par.reduce((a,b)=>a+b,0))}
+ const last=ds.slice(-4);if(last.length<2)return{h:base,r:last.length,base};return{h:Math.max(0,Math.round(.8*last.reduce((a,b)=>a+b,0)/last.length)),r:last.length,base}}
+function allow(t,f,n,tid){const a=tid?lgH(tid,'a',n).h:h9(t.p1?.hcp),b=tid?lgH(tid,'b',n).h:h9(t.p2?.hcp),lo=Math.min(a,b),hi=Math.max(a,b),R=Math.round;switch(f){case'bestball':return{a:R(.85*a),b:R(.85*b)};case'shamble':return{a:R(.8*a),b:R(.8*b)};case'aggregate':return{a,b};case'alternate':return{t:R(.5*(a+b))};case'greensome':case'chapman':return{t:R(.6*lo+.4*hi)};case'worstball':return{t:R(.9*(a+b))};default:return{t:R(.35*lo+.15*hi)}}}
+const strokes=(H,si)=>Math.floor(H/9)+((si||9)<=H%9?1:0);
+const wkInfo=n=>{const w=S.weeks[n]||{};return{...w,format:w.format||'scramble',par:w.par?.length===9?w.par:DPAR,si:w.si?.length===9?w.si:DSI}};
+function card(n,tid){const w=wkInfo(n),t=S.teams[tid],sc=S.scores['w'+n+'_'+tid];if(!t||!sc)return null;const al=allow(t,w.format,n,tid),g=[],ne=[];
+ for(let i=0;i<9;i++){let gr=null,nt=null;
+  if(isTwo(w.format)){const a=num(sc.a?.[i]),b=num(sc.b?.[i]),G=[],N=[];if(a!=null){G.push(a);N.push(a-strokes(al.a,w.si[i]))}if(b!=null){G.push(b);N.push(b-strokes(al.b,w.si[i]))}if(w.format==='aggregate'){if(G.length===2){gr=G[0]+G[1];nt=N[0]+N[1]}}else if(G.length){gr=Math.min(...G);nt=Math.min(...N)}}
+  else{const v=num(sc.t?.[i]);if(v!=null){gr=v;nt=v-strokes(al.t,w.si[i])}}
+  g.push(gr);ne.push(nt)}
+ const pl=g.map((x,i)=>x!=null?i:-1).filter(i=>i>=0),pp=pl.reduce((s,i)=>s+w.par[i]*pmul(w.format),0),sum=a=>a.reduce((s,x)=>s+(x??0),0);
+ return{tid,t,g,n:ne,thru:pl.length,gross:sum(g),net:sum(ne),gtp:sum(g)-pp,ntp:sum(ne)-pp,done:pl.length===9,al,photo:sc.photo,final:!!sc.final}}
+const cards=n=>Object.keys(S.teams).map(t=>card(n,t)).filter(c=>c&&c.thru);
+function skins(n){const cs=cards(n).filter(c=>c.done),r={cs,holes:[],won:{},units:0};let carry=0;const co=S.cfg.carry!==false;
+ for(let i=0;i<9;i++){const c=1+carry;if(cs.length<2){r.holes.push({tid:null});continue}const lo=Math.min(...cs.map(x=>x.n[i])),w=cs.filter(x=>x.n[i]===lo);
+  if(w.length===1){r.holes.push({tid:w[0].tid,u:c});r.won[w[0].tid]=(r.won[w[0].tid]||0)+c;r.units+=c;carry=0}else{r.holes.push({tid:null,tie:w.length});carry=co?c:0}}
+ r.pot=r.units?(+S.cfg.skins||0)*cs.length:0;r.unit=r.units?r.pot/r.units:0;return r}
+function settle(n){const sk=skins(n),w=S.weeks[n]||{},out=[],ids=sk.cs.map(c=>c.tid),tag=`Week ${n}`;if(!ids.length)return out;
+ const side=(key,lab,buy)=>{const win=w[key]?.team;if(!win||!S.teams[win]||!(+buy))return;ids.forEach(t=>out.push({t,a:-buy,m:`${tag} ${lab} buy-in`}));out.push({t:win,a:buy*ids.length,m:`${tag} ${lab} winner`})};
+ if(sk.units){ids.forEach(t=>out.push({t,a:-(+S.cfg.skins||0),m:`${tag} skins buy-in`}));for(const[t,u]of Object.entries(sk.won))out.push({t,a:u*sk.unit,m:`${tag} skins ×${u}`})}
+ side('ctp','closest to pin',+S.cfg.ctp||0);side('ld','long drive',+S.cfg.ld||0);return out.map(e=>({...e,prov:!closed(n)}))}
+function hist(tid){const h=[];for(let n=1;n<=Math.min(curWeek(),8);n++)settle(n).filter(e=>e.t===tid).forEach(e=>h.push({...e,ts:wkStart(n+1)-1}));
+ S.ledger.forEach(l=>{const a=+l.amt||0;if(l.to===tid)h.push({a,m:`${l.memo||'Transfer'} (from ${tname(l.from)})`,ts:l.ts});if(l.from===tid)h.push({a:-a,m:`${l.memo||'Transfer'} (to ${tname(l.to)})`,ts:l.ts})});return h.sort((x,y)=>y.ts-x.ts)}
+const bal=tid=>hist(tid).reduce((s,e)=>s+e.a,0);
+const tname=id=>id==='bank'?'League bank':S.teams[id]?.name||'Unknown team';
+function ranked(n,by){return cards(n).sort((a,b)=>(by==='gross'?a.gtp-b.gtp:a.ntp-b.ntp)||b.thru-a.thru||a.t.name.localeCompare(b.t.name))}
+function points(n){const r=ranked(n,'net').filter(c=>c.done),p={};let i=0;while(i<r.length){let j=i;while(j+1<r.length&&r[j+1].net===r[i].net)j++;const avg=PTS.slice(i,j+1).reduce((s,x)=>s+x,0)/(j-i+1);for(let k=i;k<=j;k++)p[r[k].tid]=avg;i=j+1}return p}
+const myTeam=()=>S.session&&S.teams[S.session]?S.session:null;
+const memPath=sid=>'members/'+P.uid+'_'+(sid||S.sid);
+async function loadMember(){if(!P.uid)return;try{const d=await P.db.doc(memPath()).get();S.session=d.exists?d.data().team:null}catch{S.session=null}render()}
+async function joinTeam(tid,code){await P.db.doc(memPath()).set({sid:S.sid,team:tid,code,ts:Date.now()})}
+const pre=()=>S.sid==='main'?'':S.sid+'_';
+const lpath=id=>P.ledger?P.ledger(id):(id==='main'?'ledger':`seasons/${id}/ledger`);
+const coll=n=>S.sid==='main'?n:`seasons/${S.sid}/${n}`;
+const seasonList=()=>S.seasons?.list?.length?S.seasons.list:[{id:'main',name:S.L.config?.name||DEF}];
+const curSid=()=>S.seasons?.current||'main';
+const seasonName=id=>seasonList().find(x=>x.id===id)?.name||'last season';
+function parseLeague(){const p=pre();S.cfg=S.L[p+'config']||{};S.weeks={};for(let n=1;n<=8;n++)if(S.L[p+'w'+n])S.weeks[n]=S.L[p+'w'+n]}
+const store={get(){try{return localStorage.getItem('sgl_team')}catch{return null}},set(v){try{v?localStorage.setItem('sgl_team',v):localStorage.removeItem('sgl_team')}catch{}}};
+
+/* ---------- header & nav ---------- */
+const TABS=[['board','Leaderboard'],['week','This week'],['enter','Enter score'],['season','Standings'],['teams','Teams'],['wallet','Wallet'],['rules','Rules'],['commish','Commissioner']];
+function head(){$('#lname').textContent=S.cfg.name||DEF;const mt=myTeam(),who=$('#who');who.innerHTML=mt?`Signed in as <b>${esc(S.teams[mt].name)}</b> <button id="so" class="sm">Sign out</button>`:S.ok?'<button class="sm" data-go="teams">Team sign-in</button>':'';const sl=seasonList(),cs=curSid();$('#seas').innerHTML=sl.length>1?`<select id="ss" aria-label="Season">${sl.map(x=>`<option value="${esc(x.id)}"${x.id===S.sid?' selected':''}>${esc(x.name)}${x.id===cs?' (current)':''}</option>`).join('')}</select>`:'';const cw=curWeek(),el=$('#wkline');
+ if(!startDate()){el.innerHTML='<span>Season not scheduled yet</span>';return}
+ if(cw===0){el.innerHTML=`<span><b>Preseason</b></span><span>Week 1 opens ${esc(fmtD(wkStart(1)))}</span>`;return}
+ if(cw===9){el.innerHTML='<span><b>Season complete</b></span><span>8 weeks played</span>';return}
+ const w=wkInfo(cw);el.innerHTML=`<span><b>Week ${cw} of 8</b></span><span>${esc(w.course||'Course TBA')}</span><span>${esc(FMT[w.format])}</span><span>CTP #${esc(w.ctpHole||'–')} · Long drive #${esc(w.ldHole||'–')}</span><span>Resets Monday 12 AM · ${esc(left(cw))}</span>`}
+function nav(){$('#nav').innerHTML=TABS.filter(t=>t[0]!=='commish'||S.owner).map(([k,l])=>`<button class="tab" data-v="${k}" aria-current="${S.view===k}">${l}</button>`).join('')}
+function go(v){if(!TABS.some(t=>t[0]===v)||(v==='commish'&&!S.owner))v='board';S.view=v;S.entryKey='';if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);render()}
+
+/* ---------- views ---------- */
+const wkSel=(id,val,all)=>`<select id="${id}" aria-label="Week">${[1,2,3,4,5,6,7,8].filter(n=>all||n<=Math.max(curWeek(),1)).map(n=>`<option value="${n}"${n==val?' selected':''}>Week ${n}${S.weeks[n]?.course?' · '+esc(S.weeks[n].course):''}</option>`).join('')}</select>`;
+const defWk=()=>Math.min(Math.max(curWeek(),1),8);
+function seasonBox(){const cw=Math.min(curWeek(),8);if(cw<1)return'<div class="card" style="margin-top:16px"><h2>Season running total</h2><p class="mut">Totals start when Week 1 opens.</p></div>';const r=seasonRows(),mt=myTeam(),{amts}=payouts();
+ return `<div class="card" style="margin-top:16px"><h2>Season running total</h2><p class="mut sm">Through week ${cw}${curWeek()<=8?' (this week still in progress)':''}. Best ${KEEP} of 8 weeks count; Week 8 is worth double. <a href="#season">How it works</a></p><table class="t"><thead><tr><th>Pos</th><th>Team</th><th class="r">Weeks</th><th class="r">Points</th><th class="r">Net</th><th class="r">Payout</th></tr></thead><tbody>${r.map((x,i)=>`<tr class="${x.id===mt?'mine':''}"><td class="num" style="font-size:20px">${i+1}</td><td><b>${esc(tname(x.id))}</b>${x.drop.length?`<span class="pl">Dropped: week ${x.drop.join(', ')}</span>`:''}</td><td class="r">${x.pl}</td><td class="r num" style="font-size:22px"><b>${+x.pts.toFixed(1)}</b></td><td class="r ${tpc(x.ntp)}">${x.pl?tp(x.ntp):'–'}</td><td class="r">${amts[i]&&x.pl?dol(amts[i]):''}</td></tr>`).join('')||'<tr><td colspan="6" class="mut">No teams yet.</td></tr>'}</tbody></table>${curWeek()<=8?'<p class="sm mut">Payouts are projected from the current standings.</p>':''}</div>`}
+function rulesData(){const c=S.cfg,name=c.name||DEF,b=+(c.buyin??100)||0,ch=Math.min(+(c.champ??20)||0,b),h=vh(),{pool,amts}=payouts(),sd=startDate(),pc=splitPct();
+ const sec=[];const add=(h,items)=>sec.push({h,items:items.filter(Boolean)});
+ add('The league',[`${name} is a 2-person team league played on a golf simulator over 8 weeks. Every round is 9 holes.`,sd?`Week 1 starts ${fmtD(wkStart(1))} at 12 AM. The season ends when Week 8 closes ${fmtD(wkStart(9))} at 12 AM.`:'Season dates will be announced by the commissioner.','The commissioner runs the league, sets each week\'s course and game, enters side-game winners and records all payments. Commissioner decisions are final.']);
+ add('Teams and sign-up',['Teams are 2 players. Sign up on the Teams tab with a team name, both players\' names and handicap indexes, and a 4 to 6 digit team PIN.','Both partners sign in with the same team name and PIN. Either partner can enter scores for the team, including both players\' scores in games that need two.','Only the commissioner can change handicaps or reset a PIN after sign-up.']);
+ if(b)add('Buy-in',[`Each team pays ${dol(b)} for the season: ${dol(b-ch)} covers the weekly games (skins, closest to pin and long drive) and ${dol(ch)} goes into the championship prize pool.`,h?`Pay on Venmo to @${h} and put your team name in the note.`:'Pay the commissioner directly.','The commissioner records payments in the Wallet. The wallet tracks what each team owes and has won; it does not move real money.']);
+ add('Weekly play',['Each week runs from Monday 12 AM to the next Monday 12 AM (Pacific). Play your 9-hole round any time in that window.','You may play ahead: a future week opens for scoring as soon as the commissioner sets its course and game. Every week still closes at its own Monday 12 AM deadline.','One round per team per week. Enter scores hole by hole as you play, or all at once after the round; a photo of the sim scorecard can be uploaded as proof.','Scores lock when the week closes. Only the commissioner can correct a score after that.']);
+ add('Schedule',[1,2,3,4,5,6,7,8].map(n=>{const w=wkInfo(n);return`Week ${n}${sd?` (${fmtD(wkStart(n))} to ${fmtD(wkStart(n+1))})`:''}: ${w.course||'Course TBA'}${w.tees?', '+w.tees+' tees':''}. ${FMT[w.format]}. Closest to pin hole ${w.ctpHole||'TBA'}, long drive hole ${w.ldHole||'TBA'}.`}));
+ add('Games',Object.entries(FMT).map(([k,l])=>`${l}: ${HOW[k]}`));
+ add('Handicaps and net scoring',['Players enter an 18-hole handicap index. For 9 holes, each player\'s handicap starts at half the index, rounded.',S.cfg.autoHcp!==false?'Handicaps adjust automatically from league play: once a player has 2 or more individual-ball rounds (best ball, shamble or aggregate weeks), their 9-hole handicap becomes 80% of their average strokes over par in their last 4 such rounds. Each week uses only rounds from earlier weeks.':'','Each game uses its own team allowance (see Games). Strokes are given on the holes with the lowest hole handicap numbers first (1 = hardest); a handicap above 9 gets a second stroke on the hardest holes.','Net score = gross strokes minus handicap strokes. The leaderboard shows both gross and net against par.']);
+ add('Weekly points',[`Teams that finish all 9 holes earn points by net score: ${PTS.join(', ')} for 1st through 8th. Tied teams split the points for the places they cover.`]);
+ add('Skins',[`Every team that finishes all 9 holes puts ${dol(+c.skins||0)} into the skins pot.`,'Skins are won on net score: the lowest net score on a hole wins a skin only if no other team ties it.',c.carry===false?'Tied holes are dead: no skin is awarded and nothing carries over.':'If a hole is tied, its skin carries over to the next hole.','The pot is split evenly across all skins won. If no skins are won, no one is charged.']);
+ add('Closest to pin and long drive',[`Every team that finishes puts ${dol(+c.ctp||0)} into the closest-to-pin pot and ${dol(+c.ld||0)} into the long-drive pot. Each week's holes are listed in the schedule.`,'Record your result on the sim and report it to the commissioner, who enters the winner. The winner takes the whole pot. If no winner is entered, no one is charged.']);
+ add('Championship',[RULE,`The championship prize pool is ${dol(ch)} per team${pool?` (currently ${dol(pool)})`:''}, paid ${pc.map((x,i)=>`${x}% to ${['1st','2nd','3rd','4th','5th'][i]||(i+1)+'th'}`).join(', ')}${amts.length&&pool?` (${amts.map(dol).join(' / ')})`:''}.`]);
+ add('Wallet and payouts',['Weekly buy-ins and winnings post to each team\'s wallet automatically. They are provisional during the week and final when the week closes.','Only the commissioner can record payments, payouts or transfers.']);
+ const ex=(c.extra||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);if(ex.length)add('Additional rules',ex);
+ return sec}
+function vRules(){const d=rulesData();return `<div class="bar"><h2 style="margin:0">League rules</h2>${P.pdf?'<button class="pri" id="pdfb">Download PDF</button>':'<span class="mut sm">PDF download is available on the live league site.</span>'}</div><p class="mut sm">These rules update automatically from the league settings and schedule.</p>
+ <div class="scroll" style="display:flex;gap:6px;margin-bottom:12px">${d.map((x,i)=>`<a href="#rules" data-jump="r${i}" class="sm" style="flex:none;padding:6px 10px;border:1px solid var(--line);border-radius:16px;color:inherit;text-decoration:none">${esc(x.h)}</a>`).join('')}</div>
+ ${d.map((x,i)=>`<div class="card" id="r${i}"><h2>${esc(x.h)}</h2><ul style="margin:0;padding-left:20px">${x.items.map(t=>`<li style="margin:6px 0">${esc(t)}</li>`).join('')}</ul></div>`).join('')}`}
+async function rulesPdf(btn){btn.disabled=true;btn.textContent='Preparing…';try{if(!window.jspdf)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=ok;sc.onerror=no;document.head.append(sc)});
+ const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),M=54,mw=612-2*M,name=S.cfg.name||DEF;let y=M;
+ const clean=t=>String(t).replace(/[^\x20-\x7E -ÿ–—‘’“”•]/g,'');
+ const line=(t,sz,st,gap,ind=0)=>{doc.setFont('helvetica',st);doc.setFontSize(sz);for(const l of doc.splitTextToSize(clean(t),mw-ind)){if(y>792-M){doc.addPage();y=M}doc.text(l,M+ind,y);y+=sz*1.35}y+=gap||0};
+ doc.setTextColor(13,74,45);line(name,22,'bold',2);doc.setTextColor(0);line('League rules - updated '+new Date().toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}),10,'normal',12);
+ for(const sec of rulesData()){y+=8;doc.setTextColor(13,74,45);line(sec.h,14,'bold',3);doc.setTextColor(0);for(const it of sec.items){doc.setFont('helvetica','normal');doc.setFontSize(10.5);if(y>792-M){doc.addPage();y=M}doc.text('•',M,y);line(it,10.5,'normal',4,12)}}
+ doc.save(name.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-Rules.pdf');toast('PDF downloaded')}catch(e){toast('Could not build the PDF. Check your connection and try again.')}btn.disabled=false;btn.textContent='Download PDF'}
+function vBoard(){const n=S.wk||defWk(),w=wkInfo(n),r=ranked(n,S.sort),sk=skins(n),mt=myTeam();let pos=0,prev=null;
+ const rows=r.map((c,i)=>{const k=S.sort==='gross'?c.gtp:c.ntp;if(k!==prev){pos=i+1;prev=k}const tie=r.filter(x=>(S.sort==='gross'?x.gtp:x.ntp)===k).length>1;
+  const open=S.open[c.tid];return `<div class="${c.tid===mt?'mine':''}"><button class="lr" data-open="${esc(c.tid)}" aria-expanded="${!!open}"><span class="pos">${tie?'T':''}${pos}</span><span><span class="tn">${esc(c.t.name)}</span><span class="pl">${esc(c.t.p1?.name)} & ${esc(c.t.p2?.name)}</span></span><span class="num">${c.final?'F':c.thru}</span><span class="num ${tpc(c.gtp)}">${tp(c.gtp)}</span><span class="num ${tpc(c.ntp)}">${tp(c.ntp)}</span></button>${open?scTable(n,c,sk):''}</div>`}).join('');
+ return `<div class="bar">${wkSel('bw',n,true)}<select id="bs" aria-label="Sort"><option value="net">Sort by net</option><option value="gross"${S.sort==='gross'?' selected':''}>Sort by gross</option></select><span class="mut sm">${esc(w.course||'Course TBA')} · ${esc(FMT[w.format])} · par ${w.par.reduce((a,b)=>a+b,0)*pmul(w.format)}${w.format==='aggregate'?' (two balls)':''}${closed(n)?' · Final':curWeek()===n?' · Live':''}</span></div>
+ <h2>Week ${n} leaders</h2><div class="lb"><div class="lh"><span>Pos</span><span>Team</span><span>Thru</span><span>Gross</span><span>Net</span></div>${rows||'<p class="mut" style="padding:14px">No scores posted for this week yet. Scores show here hole by hole as teams enter them.</p>'}</div>
+ <p class="mut sm">Tap a team for its scorecard. Gross and net are shown against par for the holes played. Thru shows holes entered; F means the team submitted its final round.</p>
+ ${seasonBox()}
+ <div class="grid2" style="margin-top:16px"><div class="card"><h2>Skins</h2>${skinsBox(n,sk)}</div><div class="card"><h2>Side games</h2>${side(n,'ctp','Closest to pin')}${side(n,'ld','Long drive')}</div></div>`}
+function scTable(n,c,sk){const w=wkInfo(n),sc=S.scores['w'+n+'_'+c.tid]||{},bb=isTwo(w.format),H=[...Array(9).keys()];
+ const row=(l,a,f)=>`<tr><td>${l}</td>${H.map(i=>`<td>${f?f(a[i],i):a[i]??'–'}</td>`).join('')}<td><b>${a.reduce((s,x)=>s+(num(x)??0),0)||'–'}</b></td></tr>`;
+ const st=bb?null:H.map(i=>strokes(c.al.t,w.si[i])||'');
+ return `<div class="sc"><table><tr><th>Hole</th>${H.map(i=>`<th>${i+1}</th>`).join('')}<th>Tot</th></tr>${row('Par',w.par)}${row('Hcp',w.si)}
+ ${bb?row(esc(c.t.p1?.name||'Player 1'),(sc.a||[]).slice(0,9).concat(Array(9)).slice(0,9).map(num))+row(esc(c.t.p2?.name||'Player 2'),(sc.b||[]).slice(0,9).concat(Array(9)).slice(0,9).map(num)):row('Strokes',st)}
+ ${row('Gross',c.g)}${row('Net',c.n,(v,i)=>v==null?'–':sk.holes[i]?.tid===c.tid?`<span class="skin" title="Skin">${v}</span>`:v)}</table>
+ <p class="sm mut">${bb?`Strokes: ${esc(c.t.p1?.name)} ${c.al.a}, ${esc(c.t.p2?.name)} ${c.al.b}`:`Team strokes: ${c.al.t}`}${c.photo?` · <button class="sm" data-photo="${esc(c.photo)}">View scorecard photo</button>`:''}</p></div>`}
+function skinsBox(n,sk){if(sk.cs.length<2)return'<p class="mut">Skins are decided once at least two teams finish all 9 holes. Net scores count.</p>';
+ const lines=sk.holes.map((h,i)=>`<tr><td>Hole ${i+1}</td><td>${h.tid?esc(tname(h.tid))+(h.u>1?` <span class="mut sm">(${h.u} skins)</span>`:''):h.tie?`<span class="mut">Tied (${h.tie})${S.cfg.carry!==false?' · carries over':''}</span>`:'<span class="mut">–</span>'}</td></tr>`).join('');
+ return `<p><span class="stat">${money(sk.pot)}</span> <span class="mut">pot · ${sk.units} skin${sk.units===1?'':'s'} won · ${money(sk.unit)} each${closed(n)?'':' (provisional)'}</span></p><table class="t">${lines}</table>`}
+function side(n,k,l){const w=S.weeks[n]||{},h=w[k+'Hole'],r=w[k];return `<p><b>${l}</b> · hole ${esc(h||'TBA')}<br>${r?.team&&S.teams[r.team]?`<span class="stat">${esc(tname(r.team))}</span> <span class="mut">${esc(r.dist||'')}</span>`:'<span class="mut">Winner not entered yet. The commissioner enters it by hand.</span>'}</p>`}
+function vWeek(){const cw=curWeek(),n=S.wk||defWk(),w=wkInfo(n),mt=myTeam(),t=mt&&S.teams[mt];const al=t&&allow(t,w.format,n,mt);
+ return `<div class="bar">${wkSel('ww',n,true)}</div><div class="grid2"><div class="card"><h2>${esc(w.course||'Course to be announced')}</h2><p class="mut">${esc(w.tees?w.tees+' tees · ':'')}Par ${w.par.reduce((a,b)=>a+b,0)} · 9 holes</p>
+ <p><span class="stat">${esc(FMT[w.format])}</span></p><p>${esc(HOW[w.format])}</p>
+ ${startDate()?`<p class="mut">Play window: ${esc(fmtD(wkStart(n)))} 12 AM to ${esc(fmtD(wkStart(n+1)))} 12 AM${n===cw?' · <b>'+esc(left(n))+'</b>':''}</p>`:''}</div>
+ <div class="card"><h2>Side games</h2><p><span class="stat">#${esc(w.ctpHole||'–')}</span> closest to the pin</p><p><span class="stat">#${esc(w.ldHole||'–')}</span> longest drive</p><p class="mut sm">Record your result on the sim screen and tell the commissioner; winners are entered by hand.</p>
+ ${al?`<p><b>${esc(t.name)} strokes this week:</b> ${isTwo(w.format)?`${esc(t.p1?.name)} ${al.a}, ${esc(t.p2?.name)} ${al.b}`:al.t}</p>`:''}</div></div>
+ <div class="card sc" style="border-top:1px solid var(--line)"><table><tr><th>Hole</th>${w.par.map((_,i)=>`<th class="${w.ctpHole==i+1||w.ldHole==i+1?'hl':''}">${i+1}</th>`).join('')}</tr><tr><td>Par</td>${w.par.map(p=>`<td>${p}</td>`).join('')}</tr><tr><td>Handicap</td>${w.si.map(p=>`<td>${p}</td>`).join('')}</tr></table><p class="sm mut">Highlighted holes have a side game.</p></div>
+ <div class="card"><h2>All league games</h2>${Object.entries(FMT).map(([k,l])=>`<details${k===w.format?' open':''}><summary><b>${l}</b>${k===w.format?' · this week':''}</summary><p>${HOW[k]}</p></details>`).join('')}</div>`}
+function vEnter(){const mt=myTeam();if(!S.ready)return'<div class="note">Scores can\'t be saved from this view.</div>';
+ if(!mt&&!S.owner)return`<div class="note">Sign in with your team name and PIN to enter scores. <button class="pri" data-go="teams">Team sign-in</button></div>`;
+ if(!S.owner&&S.sid!==curSid())return'<div class="note">You\'re viewing a past season. Pick the current season at the top to enter scores.</div>';
+ const ow=openWeeks();if(!S.owner&&!ow.length)return`<div class="note">${curWeek()>8?'The season is over.':'No weeks are open for scoring yet. A week opens as soon as the commissioner sets its course and game, and every week closes at its Monday 12 AM reset.'}</div>`;
+ const n=S.owner?(S.ew||defWk()):playerWeek(),tid=S.owner?(S.et&&S.teams[S.et]?S.et:mt||Object.keys(S.teams)[0]):mt;if(!tid)return'<div class="note">No teams yet.</div>';
+ const t=S.teams[tid],w=wkInfo(n),sc=S.scores['w'+n+'_'+tid]||{},bb=isTwo(w.format);
+ const inp=(f,arr)=>`<div class="holes">${w.par.map((p,i)=>`<label>${i+1}<span class="sm" style="display:block">par ${p}</span><input inputmode="numeric" pattern="[0-9]*" maxlength="2" data-f="${f}" data-i="${i}"${sc.final&&!S.owner?' disabled':''} value="${esc(num(arr?.[i])??'')}" aria-label="Hole ${i+1}${f==='b'?' player 2':f==='a'?' player 1':''}"></label>`).join('')}</div>`;
+ return `${!S.owner?`<div class="bar"><select id="ew" aria-label="Week">${ow.map(k=>`<option value="${k}"${k===n?' selected':''}>Week ${k}${S.weeks[k]?.course?' · '+esc(S.weeks[k].course):''} · ${esc(FMT[wkInfo(k).format])}${k>curWeek()?' (play ahead)':''}</option>`).join('')}</select><span class="mut sm">Week ${n} ${esc(closeLabel(n))}</span></div>`:''}${S.owner?`<div class="bar">${wkSel('ew',n,true)}<select id="et" aria-label="Team">${Object.entries(S.teams).map(([id,x])=>`<option value="${esc(id)}"${id===tid?' selected':''}>${esc(x.name)}</option>`).join('')}</select><span class="mut sm">Commissioner can edit any team, any week.</span></div>`:''}
+ <div class="card"><h2>${esc(t.name)} · Week ${n}</h2><p class="mut">${esc(w.course||'Course TBA')} · ${esc(FMT[w.format])}. Scores save as you type and show on the leaderboard right away.</p>
+ <p class="sm">${esc(HOW[w.format])}</p>${bb?`<div class="note sm">This game needs a score from each player. Either partner can enter both rows; you don't each need to sign in.</div><p><b>${esc(t.p1?.name||'Player 1')}</b></p>${inp('a',sc.a)}<p><b>${esc(t.p2?.name||'Player 2')}</b></p>${inp('b',sc.b)}`:`<p><b>Team score</b></p>${inp('t',sc.t)}`}
+ <p id="etot" class="num" style="font-size:24px;margin:14px 0 0"></p>${finBox(n,tid,sc)}</div>
+ <div class="grid2"><div class="card"><h2>Upload after the round</h2><p class="mut sm">Add a photo or screenshot of the sim scorecard as proof.${S.sample?' Claude can read the scores off it and fill the boxes for you to check.':''}</p>
+ ${P.upload?`<input type="file" id="ph" accept="image/*"><p class="sm" id="phs">${sc.photo?`Photo on file · <button class="sm" data-photo="${esc(sc.photo)}">View</button>`:''}</p>`:'<p class="note sm">Photo upload isn\'t available to your access level on this page.</p>'}</div>
+ <div class="card"><h2>Paste scores</h2><p class="mut sm">Paste 9 numbers from a digital scorecard${bb?', one line per player':''}, e.g. 4 5 3 6 4 4 3 5 5.</p><textarea id="pt" rows="${bb?3:2}"></textarea><p><button id="pb">Fill the boxes</button></p></div></div>`}
+const isSet=n=>{const w=S.weeks[n];return!!(w&&(w.course||'').trim()&&w.format)};
+function weekOpen(n){if(!startDate()||n<1||n>8)return false;if(new Date()>=wkStart(n+1))return false;return n<=curWeek()||isSet(n)}
+const openWeeks=()=>[1,2,3,4,5,6,7,8].filter(weekOpen);
+function playerWeek(){const o=openWeeks();return o.includes(S.ew)?S.ew:o.includes(curWeek())?curWeek():o[0]}
+const closeLabel=n=>startDate()?'closes '+fmtD(wkStart(n+1))+' 12 AM':'';
+function finBox(n,tid,sc){const c=card(n,tid),np=S.cfg.needPhoto!==false;
+ if(sc.final)return`<div class="note" style="margin-top:14px"><b>Final round submitted</b> ${esc(new Date(sc.finalAt||Date.now()).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}. ${S.owner?'<button id="unl">Unlock round</button>':'Scores are locked. Ask the commissioner for any correction.'}</div>`;
+ if(!c||!c.done)return'<p class="sm mut" style="margin-top:14px">When all 9 holes are in, submit your final round to lock it.</p>';
+ const blocked=np&&!sc.photo;return`<p style="margin-top:14px"><button class="pri" id="fin"${blocked?' disabled':''}>Submit final round</button> <span class="sm mut">${blocked?'Upload a photo of the sim scorecard below first.':'This locks your scores for the week.'}</span></p>`}
+function entryCtx(){const mt=myTeam(),n=S.owner?(S.ew||defWk()):playerWeek(),tid=S.owner?(S.et&&S.teams[S.et]?S.et:mt||Object.keys(S.teams)[0]):mt;return{n,tid}}
+function totals(){const el=$('#etot');if(!el)return;const{n,tid}=entryCtx(),c=card(n,tid);el.innerHTML=c?`Thru ${c.thru} · Gross ${c.gross} (<span class="${tpc(c.gtp)}">${tp(c.gtp)}</span>) · Net ${c.net} (<span class="${tpc(c.ntp)}">${tp(c.ntp)}</span>)`:'No holes entered yet'}
+const KEEP=6;
+const RULE=`Each week's finished rounds earn points by net score (${PTS.join(', ')} for 1st to 8th; ties split the points). Week 8 points count double. Each team's best ${KEEP} weeks count toward its season total; its lowest weeks, including missed weeks, are dropped. Ties are broken by total net score against par.`;
+function splitPct(){const a=String(S.cfg.split??'60/30/10').split(/[^0-9.]+/).map(Number).filter(x=>x>0);return a.length?a:[100]}
+function payouts(){const pool=(+(S.cfg.champ??20)||0)*Object.keys(S.teams).length,pc=splitPct(),tot=pc.reduce((a,b)=>a+b,0);return{pool,amts:pc.map(x=>Math.round(pool*x/tot*100)/100)}}
+function seasonRows(){const upto=Math.min(curWeek(),8);return Object.keys(S.teams).map(id=>{let pl=0,ntp=0,gtp=0,sk=0;const wp=[];for(let n=1;n<=upto;n++){const p=points(n);if(p[id]!=null){wp.push({n,v:p[id]*(n===8?2:1)});pl++;const c=card(n,id);ntp+=c.ntp;gtp+=c.gtp}sk+=skins(n).won[id]||0}
+ const kept=[...wp].sort((a,b)=>b.v-a.v||a.n-b.n).slice(0,KEEP),pts=kept.reduce((t,x)=>t+x.v,0),drop=wp.filter(x=>!kept.includes(x)).map(x=>x.n);return{id,pts,pl,ntp,gtp,sk,drop,b:bal(id)}}).sort((a,b)=>b.pts-a.pts||a.ntp-b.ntp)}
+function champCard(){const{pool,amts}=payouts(),done=curWeek()>8,r=seasonRows();return `<div class="card"><h2>Championship</h2><p>${esc(RULE)}</p>${pool?`<p>Prize pool <b>${dol(pool)}</b> pays ${amts.map((a,i)=>`${['1st','2nd','3rd','4th','5th'][i]||(i+1)+'th'} ${dol(a)}`).join(', ')}${done?'.':' (grows as teams sign up).'}</p>`:''}${done&&r.length?`<p><b>Champion: ${esc(tname(r[0].id))}</b></p>`:''}</div>`}
+function vSeason(){const ids=Object.keys(S.teams),rows=seasonRows(),{amts}=payouts();
+ return `<h2>Season standings</h2>${champCard()}<table class="t stack"><thead><tr><th>Pos</th><th>Team</th><th class="r">Weeks</th><th class="r">Points</th><th class="r">Net vs par</th><th class="r">Skins</th><th class="r">Wallet</th><th class="r">Payout</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(tname(r.id))}</b>${r.drop.length?` <span class="mut sm">(dropped wk ${r.drop.join(', ')})</span>`:''}</td><td class="r">${r.pl}</td><td class="r"><b>${+r.pts.toFixed(1)}</b></td><td class="r ${tpc(r.ntp)}">${r.pl?tp(r.ntp):'–'}</td><td class="r">${r.sk}</td><td class="r">${money(r.b)}</td><td class="r">${amts[i]&&r.pl?dol(amts[i]):''}</td></tr>`).join('')||'<tr><td colspan="8" class="mut">No teams yet.</td></tr>'}</tbody></table>`}
+const VENMO='Robert-Perkes';
+const vh=()=>{const v=S.cfg.venmo??VENMO;return/^[A-Za-z0-9_-]{1,40}$/.test(v||'')?v:''};
+const dol=v=>'$'+(Math.round(v*100)/100).toLocaleString();
+function payBox(){const b=+(S.cfg.buyin??100)||0,ch=Math.min(+(S.cfg.champ??20)||0,b),h=vh();if(!b)return'';
+ return `<div class="card pay"><h2>Team buy-in: ${dol(b)}</h2><p>Each team pays <b>${dol(b)}</b> for the season. <b>${dol(b-ch)}</b> covers the weekly games (skins, closest to pin and long drive) and <b>${dol(ch)}</b> goes into the championship prize pool.</p>
+ ${h?`<p><a class="venmo" href="https://venmo.com/u/${h}" target="_blank" rel="noopener">Pay ${dol(b)} on Venmo · @${esc(h)}</a></p><p class="sm mut">Put your team name in the Venmo note. Venmo opens outside this app; the commissioner records your payment in the Wallet.</p>`:'<p class="sm mut">Pay the commissioner directly. Payment details coming soon.</p>'}</div>`}
+function hcTxt(id,w){const t=S.teams[id],ix=w==='a'?t.p1?.hcp:t.p2?.hcp,n=Math.min(Math.max(curWeek(),1),8),x=lgH(id,w,n);return`<span class="mut">(index ${esc(ix??'–')} · 9-hole ${x.h}${x.r>=2?`, league-adjusted from ${x.r} rounds`:''})</span>`}
+function vTeams(){const mt=myTeam(),list=Object.entries(S.teams).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+ return `<h2>Teams <span class="mut" style="font-size:20px">${list.length}</span></h2>${mt?`<div class="note">Signed in as <b>${esc(S.teams[mt].name)}</b> on this device. <button id="so2">Sign out</button></div>`:''}${payBox()}
+ ${S.ready&&!mt?`<div class="grid2"><form class="card" id="jf"><h2>Team sign-in</h2><div class="form"><label>Team name<input name="name" required autocomplete="username" list="tl"></label><label>PIN<input name="pin" type="password" inputmode="numeric" required autocomplete="current-password"></label></div><datalist id="tl">${list.map(([,t])=>`<option value="${esc(t.name)}">`).join('')}</datalist><p><button class="pri">Sign in</button></p><p class="sm mut">Both partners use the same team name and PIN. This device stays signed in until you sign out.</p></form>
+ <form class="card" id="cf"><h2>New team sign-up</h2><div class="form"><label>Team name<input name="name" required maxlength="40" autocomplete="username"></label><label>Player 1<input name="n1" required maxlength="40"></label><label>P1 handicap index<input name="h1" inputmode="decimal" required></label><label>Player 2<input name="n2" required maxlength="40"></label><label>P2 handicap index<input name="h2" inputmode="decimal" required></label><label>Team PIN (4–6 digits)<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" required autocomplete="new-password"></label><label>Confirm PIN<input name="pin2" type="password" inputmode="numeric" required autocomplete="new-password"></label></div><p class="sm mut">Don't reuse a bank or phone PIN. If you forget it, the commissioner can reset it.</p><button class="pri">Sign up team</button></form></div>`:''}
+ <table class="t stack" style="margin-top:16px"><thead><tr><th>Team</th><th>Player 1</th><th>Player 2</th>${S.owner?'<th class="r">Commissioner</th>':''}</tr></thead><tbody>${list.map(([id,t])=>`<tr class="${id===mt?'mine':''}"><td><b>${esc(t.name)}</b></td><td>${esc(t.p1?.name)} ${hcTxt(id,'a')}</td><td>${esc(t.p2?.name)} ${hcTxt(id,'b')}</td>${S.owner?`<td class="r"><button data-del="${esc(id)}" class="sm">Remove</button></td>`:''}</tr>`).join('')||'<tr><td colspan="4" class="mut">No teams yet. Sign up the first one above.</td></tr>'}</tbody></table>
+ <p class="mut sm">Handicaps are 18-hole indexes; the app halves them for 9 holes. Only the commissioner can change them after sign-up.</p>
+ ${S.owner&&list.length?`<form class="card" id="hf" style="margin-top:16px"><h2>Edit handicaps or reset a PIN</h2><div class="form"><label>Team<select name="t">${list.map(([id,t])=>`<option value="${esc(id)}">${esc(t.name)}</option>`).join('')}</select></label><label>P1 index<input name="h1" inputmode="decimal"></label><label>P2 index<input name="h2" inputmode="decimal"></label><label>New PIN<input name="pin" inputmode="numeric" pattern="[0-9]{4,6}"></label><button>Save</button></div><p class="sm mut">Leave a box blank to keep it as is.</p></form>`:''}`}
+function vWallet(){const mt=myTeam(),ids=Object.keys(S.teams),sel=S.owner?(S.wt&&S.teams[S.wt]?S.wt:mt||ids[0]):mt;
+ const h=sel?hist(sel):[];const opt=(skip)=>[['bank','League bank'],...Object.entries(S.teams).map(([i,t])=>[i,t.name])].filter(o=>o[0]!==skip).map(([i,l])=>`<option value="${esc(i)}">${esc(l)}</option>`).join('');
+ return `<div class="note sm">The wallet keeps track of what each team owes and has won. It doesn't move real money: settle up in person or by app, and the commissioner records it here.</div>
+ <div class="grid2"><div class="card"><h2>Balances</h2><table class="t">${ids.map(i=>({i,b:bal(i)})).sort((a,b)=>b.b-a.b).map(r=>`<tr class="${r.i===mt?'mine':''}"><td>${esc(tname(r.i))}</td><td class="r num" style="font-size:22px">${money(r.b)}</td></tr>`).join('')||'<tr><td class="mut">No teams yet.</td></tr>'}</table><p class="mut sm">Buy-ins and winnings for skins, closest to pin and long drive post automatically. This week's are provisional until Monday's reset.</p></div>
+ ${S.owner?`<form class="card" id="xf"><h2>Record a payment or transfer</h2><div class="form"><label>From<select name="f">${opt('')}</select></label><label>To<select name="to">${opt('')}</select></label><label>Amount ($)<input name="amt" inputmode="decimal" required></label><label>Note<input name="memo" maxlength="60" placeholder="e.g. Paid dues in cash"></label></div><p><button class="pri">Record</button></p><p class="sm mut">Use League bank as From when a team pays in, and as To when you pay a team out. Only you can change wallet funds.</p></form>`:`<div class="card"><h2>Payments</h2><p>Only the commissioner can record payments, payouts or transfers. To settle up, pay the commissioner and they'll record it here.</p></div>`}</div>
+ ${sel?`<div class="card"><div class="bar"><h2 style="margin:0">History · ${esc(tname(sel))}</h2>${S.owner?`<select id="wt">${Object.entries(S.teams).map(([i,t])=>`<option value="${esc(i)}"${i===sel?' selected':''}>${esc(t.name)}</option>`).join('')}</select>`:''}</div><table class="t">${h.map(e=>`<tr><td>${esc(e.m)}${e.prov?' <span class="mut sm">(provisional)</span>':''}</td><td class="r ${e.a<0?'red':''}">${money(e.a)}</td></tr>`).join('')||'<tr><td class="mut">Nothing yet.</td></tr>'}</table></div>`:''}`}
+function vCommish(){const c=S.cfg,n=S.cw||defWk(),w=wkInfo(n),raw=S.weeks[n]||{},to=`<option value="">Not decided</option>`+Object.entries(S.teams).map(([i,t])=>`<option value="${esc(i)}">${esc(t.name)}</option>`).join('');
+ return `<form class="card" id="sf"><h2>League settings</h2><div class="form"><label>League name<input name="name" value="${esc(c.name||'')}" maxlength="50"></label><label>Week 1 starts (a Monday)<input name="start" type="date" value="${esc(c.start||'')}"></label><label>Skins buy-in per team ($)<input name="skins" inputmode="decimal" value="${esc(c.skins??'')}"></label><label>Closest-to-pin buy-in ($)<input name="ctp" inputmode="decimal" value="${esc(c.ctp??'')}"></label><label>Long-drive buy-in ($)<input name="ld" inputmode="decimal" value="${esc(c.ld??'')}"></label><label>Season buy-in per team ($)<input name="buyin" inputmode="decimal" value="${esc(c.buyin??100)}"></label><label>Of that, championship pool ($)<input name="champ" inputmode="decimal" value="${esc(c.champ??20)}"></label><label class="ck" style="grid-column:1/-1"><input type="checkbox" name="needPhoto"${S.cfg.needPhoto!==false?' checked':''}> Require a scorecard photo before a team can submit its final round</label><label class="ck" style="grid-column:1/-1"><input type="checkbox" name="autoHcp"${S.cfg.autoHcp!==false?' checked':''}> Adjust handicaps automatically from league scores</label><label style="grid-column:1/-1">Additional league rules (sim settings, gimmes, mulligans, etc.), one per line<textarea name="extra" rows="4" maxlength="3000">${esc(S.cfg.extra||'')}</textarea></label><label>Championship payout split (%)<input name="split" maxlength="20" value="${esc(S.cfg.split??'60/30/10')}"></label><label>Your Venmo username<input name="venmo" maxlength="40" placeholder="e.g. Bob-Perkes" value="${esc(c.venmo??VENMO)}"></label><label>Tied skins<select name="carry"><option value="1">Carry over to next hole</option><option value="0"${c.carry===false?' selected':''}>Don't carry over</option></select></label></div><p><button class="pri">Save settings</button></p></form>
+ <form class="card" id="wf"><div class="bar"><h2 style="margin:0">Week setup</h2>${wkSel('cw',n,true)}</div><div class="form"><label>Course<input name="course" value="${esc(raw.course||'')}" maxlength="60"></label><label>Tees<input name="tees" value="${esc(raw.tees||'')}" maxlength="30"></label><label>Game<select name="format">${Object.entries(FMT).map(([k,l])=>`<option value="${k}"${w.format===k?' selected':''}>${l}</option>`).join('')}</select></label><label>Closest-to-pin hole<input name="ctpHole" inputmode="numeric" value="${esc(raw.ctpHole||'')}"></label><label>Long-drive hole<input name="ldHole" inputmode="numeric" value="${esc(raw.ldHole||'')}"></label></div>
+ <p class="sm mut" style="margin-top:14px">Par and hole handicap (1 = hardest of the 9), holes 1 to 9</p><div class="holes">${w.par.map((p,i)=>`<label>${i+1}<input name="par${i}" inputmode="numeric" value="${p}" aria-label="Par hole ${i+1}"><input name="si${i}" inputmode="numeric" value="${w.si[i]}" aria-label="Handicap hole ${i+1}" style="margin-top:4px"></label>`).join('')}</div>
+ <div class="form" style="margin-top:14px"><label>Closest-to-pin winner<select name="ctpT">${to}</select></label><label>Distance<input name="ctpD" value="${esc(raw.ctp?.dist||'')}" placeholder="e.g. 4 ft 2 in"></label><label>Long-drive winner<select name="ldT">${to}</select></label><label>Distance<input name="ldD" value="${esc(raw.ld?.dist||'')}" placeholder="e.g. 312 yd"></label></div><p><button class="pri">Save week ${n}</button></p></form>
+ ${annCard()}${exportCard()}${seasonCards()}<div class="card"><h2>Who can play</h2><p>${P.note||""}</p></div>`}
+
+function annText(n){const w=wkInfo(n),c=S.cfg,sd=startDate(),L=[];L.push(`${c.name||DEF}: Week ${n} is open`);L.push(`Course: ${w.course||'TBA'}${w.tees?' ('+w.tees+' tees)':''}`);L.push(`Game: ${FMT[w.format]}`);L.push(HOW[w.format]);
+ L.push(`Closest to pin: hole ${w.ctpHole||'TBA'} · Long drive: hole ${w.ldHole||'TBA'}`);if(sd)L.push(`Play any time before ${fmtD(wkStart(n+1))} at 12 AM.`);L.push('Enter your scores and see the leaderboard: '+location.origin+location.pathname);return L.join('\n')}
+function annCard(){const n=S.an||defWk();return`<div class="card"><div class="bar"><h2 style="margin:0">Weekly announcement</h2>${wkSel('an',n,true)}</div><p class="mut sm">Ready-made text for your group chat. Copy it and paste it into a text or email.</p><textarea id="ant" rows="8" readonly>${esc(annText(n))}</textarea><p><button class="pri" id="anc">Copy announcement</button></p></div>`}
+function exportCard(){return`<div class="card"><h2>Export data</h2><p class="mut sm">Download spreadsheets (CSV, opens in Excel or Google Sheets) for ${esc(seasonName(S.sid))}. Keep a copy as a backup.</p><p style="display:flex;flex-wrap:wrap;gap:10px"><button data-x="teams">Teams</button><button data-x="scores">Scores</button><button data-x="wallet">Wallet</button><button data-x="standings">Standings</button></p></div>`}
+function csvOut(rows){return rows.map(r=>r.map(v=>{v=v==null?'':String(v);if(/^[=+\-@]/.test(v)&&isNaN(+v))v="'"+v;return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
+function exportCsv(kind){const rows=[],T=S.teams;
+ if(kind==='teams'){rows.push(['Team','Player 1','P1 index','P1 9-hole hcp','Player 2','P2 index','P2 9-hole hcp','Wallet']);const n=Math.min(Math.max(curWeek(),1),8);for(const[id,t]of Object.entries(T))rows.push([t.name,t.p1?.name,t.p1?.hcp,lgH(id,'a',n).h,t.p2?.name,t.p2?.hcp,lgH(id,'b',n).h,bal(id).toFixed(2)])}
+ if(kind==='scores'){rows.push(['Week','Course','Game','Team','Row',...[1,2,3,4,5,6,7,8,9].map(h=>'H'+h),'Team gross','Team net','Final']);for(let n=1;n<=8;n++){const w=wkInfo(n);for(const id of Object.keys(T)){const sc=S.scores['w'+n+'_'+id],c=card(n,id);if(!sc||!c)continue;const rs=isTwo(w.format)?[['a',T[id].p1?.name||'Player 1'],['b',T[id].p2?.name||'Player 2']]:[['t','Team']];rs.forEach(([f,l],i)=>rows.push([n,w.course||'',FMT[w.format],T[id].name,l,...[0,1,2,3,4,5,6,7,8].map(j=>num(sc[f]?.[j])??''),i===0?c.gross:'',i===0?c.net:'',sc.final?'yes':'no']))}}}
+ if(kind==='wallet'){rows.push(['Team','Description','Amount','Provisional']);for(const id of Object.keys(T))for(const e of hist(id))rows.push([T[id].name,e.m,e.a.toFixed(2),e.prov?'yes':''])}
+ if(kind==='standings'){rows.push(['Pos','Team','Weeks','Points','Dropped weeks','Net vs par','Gross vs par','Skins','Wallet']);seasonRows().forEach((r,i)=>rows.push([i+1,tname(r.id),r.pl,r.pts,r.drop.join(' '),r.ntp,r.gtp,r.sk,r.b.toFixed(2)]))}
+ if(!P.pdf){toast('Downloads work on the live league site.');return}
+ const blob=new Blob(['﻿'+csvOut(rows)],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${(S.cfg.name||DEF).replace(/[^A-Za-z0-9]+/g,'-')}-${kind}.csv`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Downloaded '+kind)}
+function seasonCards(){const list=seasonList(),cur=curSid();return `<form class="card" id="nsf"><h2>Start a new season or league</h2><p class="mut sm">Creates a fresh 8-week season that everyone sees when they open the app. It copies from the season you're viewing now (${esc(seasonName(S.sid))}). Past seasons stay viewable from the menu at the top.</p>
+ <div class="form"><label>Name<input name="name" required maxlength="60" value="${esc((S.cfg.name||DEF).replace(/ – Season \d+$/,'')+' – Season '+(list.length+1))}"></label><label>Week 1 starts (a Monday)<input name="start" type="date" required></label></div>
+ <label class="ck"><input type="checkbox" name="teams" checked> Bring over teams (names, players, handicaps, PINs)</label><label class="ck"><input type="checkbox" name="sched" checked> Copy buy-ins and the 8-week schedule (courses, games, side-game holes)</label><label class="ck"><input type="checkbox" name="bal"> Carry over wallet balances</label>
+ <p><button class="pri">Start new season</button></p></form>
+ <div class="card"><h2>Seasons</h2><table class="t">${list.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.id===cur?' <span class="mut">· current</span>':''}${x.id===S.sid&&x.id!==cur?' <span class="mut">· viewing</span>':''}</td><td class="r">${x.id===cur?'':`<button data-cur="${esc(x.id)}" class="sm">Make current</button>`}</td></tr>`).join('')}</table><p class="sm mut">The current season is the one players see and enter scores in.</p></div>`}
+async function migrate(){for(const[id,t]of Object.entries(S.teams)){if(!t.code||window.__mig[S.sid+id])continue;window.__mig[S.sid+id]=1;try{await P.db.doc('secrets/'+S.sid+'_'+id).set({sid:S.sid,team:id,code:t.code});const{code,...rest}=t;await P.db.doc(coll('teams')+'/'+id).set({...rest,creator:t.creator||'legacy'})}catch{}}}
+function sub(){window.__sub&&window.__sub()}
+function switchTo(id){S.sid=id;parseLeague();S.entryKey='';S.wk=null;sub();render()}
+function render(){head();nav();const m=$('#main');if(!S.ok){return}
+ if(S.view==='enter'){const{n,tid}=entryCtx(),_s=S.scores['w'+n+'_'+tid]||{},_c=card(n,tid),key=[n,tid,myTeam(),S.owner,wkInfo(n).format,!!_s.final,!!_s.photo,!!_c?.done].join('|');if(key!==S.entryKey||!m.querySelector('.holes')){S.entryKey=key;m.innerHTML=vEnter()}else{const sc=S.scores['w'+n+'_'+tid]||{};document.querySelectorAll('[data-f]').forEach(el=>{if(el!==document.activeElement&&!timers['w'+n+'_'+tid])el.value=num(sc[el.dataset.f]?.[+el.dataset.i])??''})}totals();return}
+ m.innerHTML={rules:vRules,board:vBoard,week:vWeek,season:vSeason,teams:vTeams,wallet:vWallet,commish:vCommish}[S.view]();
+ if(S.view==='commish'){const raw=S.weeks[S.cw||defWk()]||{},f=$('#wf');if(f){f.ctpT.value=raw.ctp?.team||'';f.ldT.value=raw.ld?.team||''}}}
+
+/* ---------- writes ---------- */
+async function put(path,data,msg){if(!S.ready){toast('Sign in to save.');return false}try{await P.db.doc(path).set(data);if(msg)toast(msg);return true}catch(e){toast(e.code==='invalid_argument'||e.code==='permission-denied'?"You don't have permission to change that.":e.code==='quota_exceeded'?'The league database is full.':'Could not save. Try again.');return false}}
+const timers={};
+function saveScore(){const{n,tid}=entryCtx();if(!S.owner&&S.scores['w'+n+'_'+tid]?.final){toast('This round is final and locked.');return}if(!S.owner&&!weekOpen(n)){toast('Week '+n+' is closed. Scores can no longer be changed.');return}const k='w'+n+'_'+tid,doc={week:n,team:tid,photo:S.scores[k]?.photo||null,ts:Date.now(),by:myTeam()||'commish'};
+ for(const f of['t','a','b']){const els=[...document.querySelectorAll(`[data-f="${f}"]`)];if(els.length)doc[f]=els.map(e=>num(e.value))}
+ S.scores[k]={...S.scores[k],...doc};totals();clearTimeout(timers[k]);timers[k]=setTimeout(async()=>{await put(coll('scores')+'/'+k,S.scores[k]);delete timers[k]},600)}
+async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const fill=(f,vals)=>document.querySelectorAll(`[data-f="${f}"]`).forEach((e,i)=>{if(vals[i]!=null)e.value=vals[i]});
+
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.v)return go(b.dataset.v);if(b.dataset.go)return go(b.dataset.go);
+ if(b.id==='so'||b.id==='so2'){S.session=null;P.db.doc(memPath()).delete().catch(()=>{});toast('Signed out');return render()}
+ if(b.dataset.photo){const v=$('#pv');v.querySelector('img').removeAttribute('src');v.hidden=false;try{const u=await P.photo(b.dataset.photo);if(u&&/^(\/_blob\/|data:image\/)/.test(u))v.querySelector('img').src=u;else v.querySelector('p').textContent='Photo not found.'}catch{v.querySelector('p').textContent='Could not load the photo.'}return}
+ if(b.id==='pvx'){$('#pv').hidden=true;return}
+ if(b.dataset.cur){const list=seasonList();if(await put('league/_seasons',{current:b.dataset.cur,list},'Current season changed'))switchTo(b.dataset.cur);return}
+ if(b.id==='fin'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to lock your scores';return}const{n,tid}=entryCtx(),k='w'+n+'_'+tid;clearTimeout(timers[k]);delete timers[k];S.scores[k]={...S.scores[k],week:n,team:tid,final:true,finalAt:Date.now()};if(await put(coll('scores')+'/'+k,S.scores[k],'Final round submitted'))render();return}
+ if(b.id==='unl'){const{n,tid}=entryCtx(),k='w'+n+'_'+tid;S.scores[k]={...S.scores[k],final:false,finalAt:null};if(await put(coll('scores')+'/'+k,S.scores[k],'Round unlocked'))render();return}
+ if(b.dataset.x){exportCsv(b.dataset.x);return}
+ if(b.id==='anc'){const t=$('#ant');try{await navigator.clipboard.writeText(t.value);toast('Copied. Paste it into your group text.')}catch{t.select();toast('Select all and copy the text.')}return}
+ if(b.id==='pdfb'){rulesPdf(b);return}
+ if(b.dataset.open){S.open[b.dataset.open]=!S.open[b.dataset.open];return render()}
+ if(b.dataset.del){if(b.dataset.sure){await P.db.doc(coll('teams')+'/'+b.dataset.del).delete().catch(()=>toast('Could not remove.'));toast('Team removed')}else{b.dataset.sure=1;b.textContent='Tap again to remove'}return}
+ if(b.id==='pb'){const lines=$('#pt').value.trim().split(/\n+/).map(l=>(l.match(/\d+/g)||[]).map(Number));const bb=!!document.querySelector('[data-f="a"]');
+  if(bb){fill('a',lines[0]||[]);fill('b',lines[1]||[])}else fill('t',lines.flat());saveScore();toast('Scores filled. Check them, then you\'re done.')}
+ if(b.id==='rd'){b.disabled=true;b.textContent='Reading scorecard…';try{const bb=!!document.querySelector('[data-f="a"]');const r=await S.sample.json(`This image is a 9-hole golf simulator scorecard. ${bb?'Two players: return {"a":[9 strokes for player 1],"b":[9 strokes for player 2]}':'Return {"t":[9 strokes, one team score per hole]}'}. Use null for any hole you cannot read. Return only JSON.`,{images:[S.photoBlob],modelTier:'default'});
+   for(const f of['t','a','b'])if(Array.isArray(r?.[f]))fill(f,r[f].map(num));saveScore();toast('Filled from the photo. Check every hole.')}catch(err){toast(err?.code==='not_granted'?'Reading photos isn\'t allowed here.':'Couldn\'t read that photo. Enter scores by hand.')}b.remove()}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-jump]');if(!a)return;e.preventDefault();document.getElementById(a.dataset.jump)?.scrollIntoView({behavior:'smooth',block:'start'})});
+document.addEventListener('input',e=>{if(e.target.dataset.f){e.target.value=e.target.value.replace(/\D/g,'').slice(0,2);saveScore()}});
+document.addEventListener('change',async e=>{const id=e.target.id,v=e.target.value;
+ if(id==='ss'){switchTo(v);return}
+ if(id==='an'){S.an=+v;render();return}
+ if(id==='bw'||id==='ww'){S.wk=+v;render()}if(id==='bs'){S.sort=v;render()}if(id==='ew'){S.ew=+v;render()}if(id==='et'){S.et=v;render()}if(id==='wt'){S.wt=v;render()}if(id==='cw'){S.cw=+v;render()}
+ if(id==='ph'){const f=e.target.files[0];if(!f)return;const st=$('#phs');st.textContent='Uploading…';try{const{n,tid}=entryCtx(),k='w'+n+'_'+tid,pid=await P.upload(f,S.sid+'_'+k,{sid:S.sid,team:tid});S.photoBlob=f;
+   S.scores[k]={...(S.scores[k]||{week:n,team:tid}),photo:pid,ts:Date.now(),by:myTeam()||'commish'};await put(coll('scores')+'/'+k,S.scores[k]);st.innerHTML='Photo saved. ';
+   if(S.sample&&(await S.sample.limits?.().catch(()=>null))?.images){const rb=document.createElement('button');rb.id='rd';rb.className='pri';rb.textContent='Read scores from photo';st.append(rb)}}catch{st.textContent='Upload failed. Try a smaller image.'}}});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+ if(f.id==='cf'){const name=d.name.trim().replace(/\s+/g,' ');if(!name)return;if(Object.values(S.teams).some(t=>t.name.toLowerCase()===name.toLowerCase()))return toast('That team name is taken.');if(!/^\d{4,6}$/.test(d.pin))return toast('PIN must be 4 to 6 digits.');if(d.pin!==d.pin2)return toast("The PINs don't match.");
+  const id='t'+Math.random().toString(36).slice(2,10),code=await hash(id+d.pin),btn=f.querySelector('button');btn.disabled=true;
+  try{await P.db.doc(coll('teams')+'/'+id).set({name,p1:{name:d.n1.trim(),hcp:+d.h1||0},p2:{name:d.n2.trim(),hcp:+d.h2||0},created:Date.now(),creator:P.uid});
+   await P.db.doc('secrets/'+S.sid+'_'+id).set({sid:S.sid,team:id,code});await joinTeam(id,code);S.session=id;toast('Team signed up. Share the team name and PIN with your partner.');render()}
+  catch(e){toast('Sign-up failed. Try again.');btn.disabled=false}}
+ if(f.id==='jf'){const e=Object.entries(S.teams).find(([,t])=>t.name.toLowerCase()===d.name.trim().toLowerCase());if(!e)return toast("Team name or PIN doesn't match.");
+  try{await joinTeam(e[0],await hash(e[0]+d.pin));S.session=e[0];toast('Welcome, '+e[1].name);render()}catch{toast("Team name or PIN doesn't match.")}}
+ if(f.id==='hf'){const t=S.teams[d.t];if(!t)return;if(d.pin&&!/^\d{4,6}$/.test(d.pin))return toast('PIN must be 4 to 6 digits.');const{code,...rest}=t;
+  if(await put(coll('teams')+'/'+d.t,{...rest,p1:{...t.p1,hcp:d.h1===''?t.p1?.hcp:+d.h1},p2:{...t.p2,hcp:d.h2===''?t.p2?.hcp:+d.h2}},'Team updated')&&d.pin)await put('secrets/'+S.sid+'_'+d.t,{sid:S.sid,team:d.t,code:await hash(d.t+d.pin)},'PIN reset')}
+ if(f.id==='xf'){if(!S.owner)return toast('Only the commissioner can change wallet funds.');const from=d.f,amt=Math.round(parseFloat(d.amt)*100)/100;if(!(amt>0))return toast('Enter an amount above zero.');if(from===d.to)return toast('Pick two different accounts.');
+  try{await P.db.collection(lpath(S.sid)).add({from,to:d.to,amt,memo:d.memo.trim(),ts:Date.now(),by:'commish'});toast('Transfer recorded');f.reset()}catch{toast('Could not record the transfer.')}}
+ if(f.id==='nsf'){const b=f.querySelector('button'),name=d.name.trim();if(!d.start||parseD(d.start).getDay()!==1)return toast('Pick a Monday for Week 1.');
+  if(!f.dataset.sure){f.dataset.sure=1;b.textContent='Tap again to start '+name;return}
+  b.disabled=true;b.textContent='Creating…';const sid='s'+Date.now().toString(36),pf='league/'+sid+'_',base='seasons/'+sid+'/',c=S.cfg,set=(pth,x)=>P.db.doc(pth).set(x);
+  try{await set(pf+'config',{name,start:d.start,skins:d.sched?(+c.skins||0):0,ctp:d.sched?(+c.ctp||0):0,ld:d.sched?(+c.ld||0):0,carry:d.sched?c.carry!==false:true,venmo:c.venmo||'',buyin:c.buyin??100,champ:c.champ??20,split:c.split??'60/30/10',extra:c.extra||'',needPhoto:c.needPhoto!==false,autoHcp:c.autoHcp!==false});
+   if(d.sched)for(let n=1;n<=8;n++){const w=S.weeks[n];if(w)await set(pf+'w'+n,{course:w.course||'',tees:w.tees||'',format:w.format||'scramble',ctpHole:w.ctpHole||null,ldHole:w.ldHole||null,par:w.par||DPAR,si:w.si||DSI,ctp:null,ld:null})}
+   if(d.teams){for(const[id,t]of Object.entries(S.teams)){await set(base+'teams/'+id,{name:t.name,p1:t.p1||{},p2:t.p2||{},created:Date.now(),creator:t.creator||'commish'});const sec=await P.db.doc('secrets/'+S.sid+'_'+id).get().catch(()=>null),code=sec?.exists?sec.data().code:t.code;if(code)await set('secrets/'+sid+'_'+id,{sid,team:id,code})}
+    const ms=await P.db.collection('members').where('sid','==',S.sid).get().catch(()=>null);if(ms)for(const m of ms.docs){const x=m.data(),uid=m.id.slice(0,m.id.length-S.sid.length-1);if(S.teams[x.team])await set('members/'+uid+'_'+sid,{...x,sid,ts:Date.now()})}}
+   if(d.bal&&d.teams)for(const id of Object.keys(S.teams)){const v=Math.round(bal(id)*100)/100;if(v)await P.db.collection(lpath(sid)).add({from:v>0?'bank':id,to:v>0?id:'bank',amt:Math.abs(v),memo:'Balance carried from '+seasonName(S.sid),ts:Date.now(),by:'commish'})}
+   await set('league/_seasons',{current:sid,list:[...seasonList(),{id:sid,name,created:Date.now()}]});
+   toast(name+' started');switchTo(sid)}catch(e){toast('Could not create the season. Nothing was switched.');b.disabled=false;b.textContent='Start new season';delete f.dataset.sure}}
+ if(f.id==='sf'){if(d.start&&parseD(d.start).getDay()!==1)return toast('Pick a Monday so weeks reset Monday at 12 AM.');await put('league/'+pre()+'config',{name:d.name.trim(),start:d.start,skins:+d.skins||0,ctp:+d.ctp||0,ld:+d.ld||0,carry:d.carry==='1',needPhoto:d.needPhoto==='on',autoHcp:d.autoHcp==='on',venmo:d.venmo.trim().replace(/^@/,''),buyin:d.buyin===''?0:+d.buyin||0,champ:d.champ===''?0:+d.champ||0,split:d.split.trim()||'60/30/10',extra:(d.extra||'').trim()},'Settings saved')}
+ if(f.id==='wf'){const n=S.cw||defWk(),par=[],si=[];for(let i=0;i<9;i++){par.push(+d['par'+i]||4);si.push(+d['si'+i]||i+1)}
+  if(new Set(si).size!==9||si.some(x=>x<1||x>9))return toast('Hole handicaps must use 1 to 9 once each.');
+  await put('league/'+pre()+'w'+n,{course:d.course.trim(),tees:d.tees.trim(),format:d.format,ctpHole:+d.ctpHole||null,ldHole:+d.ldHole||null,par,si,ctp:d.ctpT?{team:d.ctpT,dist:d.ctpD.trim()}:null,ld:d.ldT?{team:d.ldT,dist:d.ldD.trim()}:null},`Week ${n} saved`)}});
+const parseD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+
+/* ---------- boot ---------- */
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+S.view=location.hash.slice(1)||'board';nav();
+setInterval(()=>{head();if(S.view==='board'||S.view==='week')render()},60000);
+(async()=>{const P0=await boot().catch(()=>({db:null}));Object.assign(P,P0);S.ready=!!P.db;S.owner=!!P.owner;S.sample=P.sample||null;S.session=null;
+ if(S.view==='commish'&&!S.owner)S.view='board';
+ if(!P.db){S.ok=true;$('#main').innerHTML=`<div class="note">${esc(P.noDb||"The league data can't be reached.")}</div>`;head();return}
+ const db=P.db;
+ const slow=setTimeout(()=>{if(!S.ok)$('#main').innerHTML='<div class="note">The league data can\'t be reached yet. It will appear when the connection returns.</div>'},10000);
+ const mark=k=>{S.loaded[k]=true;if(!S.ok&&['league','teams','scores','ledger'].every(x=>S.loaded[x])){S.ok=true;clearTimeout(slow)}render()};
+ const err=()=>{if(!S.ok){S.ok=true;clearTimeout(slow);$('#main').innerHTML='<div class="note">The league data couldn\'t be loaded.</div>'}};
+ window.__mig={};window.__sub=()=>{S.unsub.forEach(u=>u());S.teams={};S.scores={};S.ledger=[];S.session=null;loadMember();const c=coll;
+  S.unsub=[db.collection(c('teams')).onSnapshot(s=>{S.teams={};s.docs.forEach(d=>{const x=d.data();if(x?.name)S.teams[d.id]=x});mark('teams');if(S.owner)migrate()},err),
+   db.collection(c('scores')).onSnapshot(s=>{const mine=S.scores;S.scores={};s.docs.forEach(d=>{S.scores[d.id]=timers[d.id]&&mine[d.id]?mine[d.id]:d.data()});mark('scores')},err),
+   db.collection(lpath(S.sid)).orderBy('ts','desc').limit(1000).onSnapshot(s=>{S.ledger=s.docs.map(d=>d.data());mark('ledger')},err)]};
+ let first=true;
+ db.collection('league').onSnapshot(s=>{S.L={};s.docs.forEach(d=>{S.L[d.id]=d.data()});S.seasons=S.L._seasons||null;
+  if(first){first=false;S.sid=curSid();parseLeague();sub()}else if(!seasonList().some(x=>x.id===S.sid)){switchTo(curSid())}
+  parseLeague();mark('league')},err);
+})();
+}
+</script>
+</body></html>

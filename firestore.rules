@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The commissioner signs in with this Google account.
+    function isCommish() {
+      return request.auth != null && request.auth.token.email == 'rperkesdc@gmail.com';
+    }
+    function signedIn() { return request.auth != null; }
+    // The team this device signed in to (with the team PIN) for a season.
+    function myTeam(sid) {
+      return get(/databases/$(database)/documents/members/$(request.auth.uid + '_' + sid)).data.team;
+    }
+    function teamDoc(sid, team) {
+      return sid == 'main'
+        ? get(/databases/$(database)/documents/teams/$(team))
+        : get(/databases/$(database)/documents/seasons/$(sid)/teams/$(team));
+    }
+    // A team may write only its own score for a week, and not after it submits its final round.
+    function scoreOk(sid, doc) {
+      return signedIn()
+        && request.resource.data.team == myTeam(sid)
+        && doc == 'w' + string(request.resource.data.week) + '_' + request.resource.data.team
+        && (resource == null || resource.data.get('final', false) != true);
+    }
+    function newTeamOk() {
+      return signedIn() && request.resource.data.creator == request.auth.uid && !('code' in request.resource.data);
+    }
+
+    // League settings, schedule and season list: anyone reads, only the commissioner writes.
+    match /league/{doc} { allow read: if true; allow write: if isCommish(); }
+
+    // Team PINs (hashed). Nobody but the commissioner can read them; the rules check them.
+    match /secrets/{id} {
+      allow read: if isCommish();
+      allow create: if isCommish() || (signedIn()
+        && id == request.resource.data.sid + '_' + request.resource.data.team
+        && teamDoc(request.resource.data.sid, request.resource.data.team).data.creator == request.auth.uid);
+      allow update, delete: if isCommish();
+    }
+
+    // Which team each device is signed in to. Joining requires the team's PIN.
+    match /members/{mid} {
+      allow read: if isCommish() || (signedIn() && mid.matches(request.auth.uid + '_.*'));
+      allow create, update: if isCommish() || (signedIn()
+        && mid == request.auth.uid + '_' + request.resource.data.sid
+        && request.resource.data.code == get(/databases/$(database)/documents/secrets/$(request.resource.data.sid + '_' + request.resource.data.team)).data.code);
+      allow delete: if isCommish() || (signedIn() && mid.matches(request.auth.uid + '_.*'));
+    }
+
+    // First season (top-level collections).
+    match /teams/{doc}  { allow read: if true; allow create: if isCommish() || newTeamOk(); allow update, delete: if isCommish(); }
+    match /scores/{doc} { allow read: if true; allow create, update: if isCommish() || scoreOk('main', doc); allow delete: if isCommish(); }
+    match /ledger/{doc} { allow read: if true; allow write: if isCommish(); }
+    match /photos/{doc} {
+      allow read: if true;
+      allow create, update: if isCommish() || (signedIn() && request.resource.data.team == myTeam(request.resource.data.sid));
+      allow delete: if isCommish();
+    }
+
+    // Later seasons and leagues.
+    match /seasons/{sid}/teams/{doc}  { allow read: if true; allow create: if isCommish() || newTeamOk(); allow update, delete: if isCommish(); }
+    match /seasons/{sid}/scores/{doc} { allow read: if true; allow create, update: if isCommish() || scoreOk(sid, doc); allow delete: if isCommish(); }
+    match /seasons/{sid}/ledger/{doc} { allow read: if true; allow write: if isCommish(); }
+  }
+}
