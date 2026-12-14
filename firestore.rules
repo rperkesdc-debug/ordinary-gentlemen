@@ -47,6 +47,16 @@ service cloud.firestore {
       allow delete: if isCommish() || (signedIn() && mid.matches(request.auth.uid + '_.*'));
     }
 
+    // League phone list: visible only to the commissioner and devices signed in to a team that season.
+    match /contacts/{id} {
+      allow read: if isCommish() || (signedIn()
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid + '_' + resource.data.sid)));
+      allow create, update: if isCommish() || (signedIn()
+        && id == request.resource.data.sid + '_' + request.resource.data.team
+        && request.resource.data.team == myTeam(request.resource.data.sid));
+      allow delete: if isCommish();
+    }
+
     // First season (top-level collections).
     match /teams/{doc}  { allow read: if true; allow create: if isCommish() || newTeamOk(); allow update, delete: if isCommish(); }
     match /scores/{doc} { allow read: if true; allow create, update: if isCommish() || scoreOk('main', doc); allow delete: if isCommish(); }
