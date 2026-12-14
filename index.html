@@ -73,7 +73,7 @@ h2{font-size:30px;line-height:1.05;margin:0 0 12px}
 .form label{font-size:14px;color:var(--mut);display:grid;gap:4px}
 table.t{width:100%;border-collapse:collapse}table.t td,table.t th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
 table.t .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;min-height:32px}.venmo{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:24px;background:#008cff;color:#fff;font-weight:700;text-decoration:none}.venmo:hover{background:#0074d4}.pay{border:2px solid var(--g)}.sidein{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}.sidein h3{margin:0 0 4px;font:700 20px "Barlow Condensed",sans-serif}#ant{font:15px/1.5 "Source Sans 3",sans-serif;resize:vertical}#pv[hidden]{display:none!important}#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;min-height:32px}.venmo{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:24px;background:#008cff;color:#fff;font-weight:700;text-decoration:none}.venmo:hover{background:#0074d4}.pay{border:2px solid var(--g)}.sidein{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}.sidein h3{margin:0 0 4px;font:700 20px "Barlow Condensed",sans-serif}#ant{font:15px/1.5 "Source Sans 3",sans-serif;resize:vertical}#phm[hidden]{display:none!important}#pv[hidden]{display:none!important}#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
 @media(max-width:600px){.lh,.lr{grid-template-columns:34px minmax(0,1fr) 40px 56px 58px;padding:10px}.lr .num{font-size:21px}.holes{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
@@ -81,6 +81,7 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;m
 <main class="wrap" id="main"><p class="mut">Loading the leaderboard…</p></main>
 <footer class="wrap" style="padding-bottom:40px"><div id="cbox" hidden class="sm mut"><button id="clog" class="sm">Commissioner sign-in</button> <span id="cmsg"></span></div></footer>
 <div id="toast" role="status"></div>
+<div id="phm" hidden role="dialog" aria-modal="true" aria-labelledby="phh" style="position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:10"><form id="phf" class="card" style="max-width:440px;width:100%;margin:0"><h2 id="phh">Add your team's cell numbers</h2><p><b id="phtn"></b>: the league is building a phone list for scheduling and side-game results. Only teams in the league and the commissioner can see it.</p><div class="form"><label><span data-l="a">Player 1 cell</span><input name="c1" type="tel" inputmode="tel" autocomplete="tel" placeholder="(509) 555-0123"></label><label><span data-l="b">Player 2 cell</span><input name="c2" type="tel" inputmode="tel" placeholder="(509) 555-0123"></label></div><p style="display:flex;gap:10px;flex-wrap:wrap"><button class="pri">Save numbers</button><button type="button" id="phl">Remind me later</button></p></form></div>
 <div id="pv" hidden style="position:fixed;inset:0;background:#000c;display:grid;place-items:center;padding:16px;z-index:9"><div style="max-width:min(900px,100%);text-align:right"><button id="pvx" class="pri">Close</button><img alt="Scorecard photo" style="display:block;max-width:100%;max-height:80vh;margin-top:8px;border-radius:8px"><p style="color:#fff"></p></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -178,7 +179,13 @@ function ranked(n,by){return cards(n).sort((a,b)=>(by==='gross'?a.gtp-b.gtp:a.nt
 function points(n){const r=ranked(n,'net').filter(c=>c.done),p={};let i=0;while(i<r.length){let j=i;while(j+1<r.length&&r[j+1].net===r[i].net)j++;const avg=PTS.slice(i,j+1).reduce((s,x)=>s+x,0)/(j-i+1);for(let k=i;k<=j;k++)p[r[k].tid]=avg;i=j+1}return p}
 const myTeam=()=>S.session&&S.teams[S.session]?S.session:null;
 const memPath=sid=>'members/'+P.uid+'_'+(sid||S.sid);
-async function loadMember(){if(!P.uid)return;try{const d=await P.db.doc(memPath()).get();S.session=d.exists?d.data().team:null}catch{S.session=null}render()}
+async function loadMember(){if(!P.uid)return;try{const d=await P.db.doc(memPath()).get();S.session=d.exists?d.data().team:null}catch{S.session=null}render();askPhones()}
+async function askPhones(force){const mt=S.session,t=mt&&S.teams[mt];if(!mt||!P.db)return;if(!t){setTimeout(()=>askPhones(force),800);return}
+ const key='phskip_'+S.sid+'_'+mt;let skip=false;try{skip=!force&&sessionStorage.getItem(key)==='1'}catch{}if(skip)return;
+ let c={};try{const d=await P.db.doc('contacts/'+S.sid+'_'+mt).get();if(d.exists)c=d.data()}catch{}
+ if(c.p1&&c.p2)return;const m=$('#phm');if(!m||!m.hidden)return;
+ m.querySelector('[data-l=a]').textContent=(t.p1?.name||'Player 1')+' cell';m.querySelector('[data-l=b]').textContent=(t.p2?.name||'Player 2')+' cell';
+ m.querySelector('[name=c1]').value=c.p1||'';m.querySelector('[name=c2]').value=c.p2||'';m.querySelector('#phtn').textContent=t.name;m.hidden=false;setTimeout(()=>m.querySelector(c.p1?'[name=c2]':'[name=c1]').focus(),50)}
 async function joinTeam(tid,code){await P.db.doc(memPath()).set({sid:S.sid,team:tid,code,ts:Date.now()})}
 const pre=()=>S.sid==='main'?'':S.sid+'_';
 const lpath=id=>P.ledger?P.ledger(id):(id==='main'?'ledger':`seasons/${id}/ledger`);
@@ -379,6 +386,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.id==='vcf'||b.id==='cpn'){const C=S.contacts||{},lg=S.cfg.name||DEF,cards=[],nums=[];for(const[id,t]of Object.entries(S.teams))for(const k of['p1','p2']){const ph=C[id]?.[k];if(!ph)continue;nums.push(ph);const nm=(t[k]?.name||'Player').replace(/[\r\n;,]/g,' ');cards.push(['BEGIN:VCARD','VERSION:3.0','FN:'+nm+' ('+t.name.replace(/[\r\n;,]/g,' ')+')','ORG:'+lg.replace(/[\r\n;,]/g,' '),'TEL;TYPE=CELL:'+ph,'END:VCARD'].join('\r\n'))}
   if(b.id==='cpn'){try{await navigator.clipboard.writeText(nums.join(', '));toast('Copied '+nums.length+' numbers. Paste them into a new group text.')}catch{toast('Copy did not work in this browser.')}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cards.join('\r\n')+'\r\n'],{type:'text/vcard'}));a.download=lg.replace(/[^A-Za-z0-9]+/g,'-')+'-contacts.vcf';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Contacts downloaded. Open the file to add them to your phone.');return}
+ if(b.id==='phl'){try{sessionStorage.setItem('phskip_'+S.sid+'_'+myTeam(),'1')}catch{}$('#phm').hidden=true;return}
  if(b.id==='pdfb'){rulesPdf(b);return}
  if(b.dataset.use){const k=b.dataset.use,x=reported(S.cw||defWk(),k)[0],f=$('#wf');if(x&&f){f[k+'T'].value=x.id;f[k+'D'].value=sideFmt(k,x.v);toast('Filled in. Click Save week to confirm.')}return}
  if(b.dataset.open){S.open[b.dataset.open]=!S.open[b.dataset.open];return render()}
@@ -406,7 +414,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
    await P.db.doc('secrets/'+S.sid+'_'+id).set({sid:S.sid,team:id,code});await joinTeam(id,code);if(d.c1||d.c2)await saveContacts(id,d.c1,d.c2).catch(()=>{});S.session=id;toast('Team signed up. Share the team name and PIN with your partner.');render()}
   catch(e){toast('Sign-up failed. Try again.');btn.disabled=false}}
  if(f.id==='jf'){const e=Object.entries(S.teams).find(([,t])=>t.name.toLowerCase()===d.name.trim().toLowerCase());if(!e)return toast("Team name or PIN doesn't match.");
-  try{await joinTeam(e[0],await hash(e[0]+d.pin));S.session=e[0];toast('Welcome, '+e[1].name);render()}catch{toast("Team name or PIN doesn't match.")}}
+  try{await joinTeam(e[0],await hash(e[0]+d.pin));S.session=e[0];toast('Welcome, '+e[1].name);render();askPhones(true)}catch{toast("Team name or PIN doesn't match.")}}
+ if(f.id==='phf'){const mt=myTeam();if(!mt)return;if(!d.c1&&!d.c2)return toast('Enter at least one number, or tap Remind me later.');try{await saveContacts(mt,d.c1,d.c2);$('#phm').hidden=true;toast('Thanks! Numbers saved.');render()}catch{toast('Check the numbers: 10-digit US numbers, or include the country code.')}return}
  if(f.id==='cpf'){const mt=myTeam();if(!mt)return;try{await saveContacts(mt,d.c1,d.c2);toast('Numbers saved')}catch{toast('Check the numbers: 10-digit US numbers, or include the country code.')}return}
  if(f.id==='hf'){const t=S.teams[d.t];if(!t)return;if(d.c1||d.c2){const o=S.contacts?.[d.t]||{};try{await saveContacts(d.t,d.c1||o.p1,d.c2||o.p2);toast('Phone numbers saved')}catch{return toast('Check the phone numbers.')}}if(d.pin&&!/^\d{4,6}$/.test(d.pin))return toast('PIN must be 4 to 6 digits.');const{code,...rest}=t;
   if(await put(coll('teams')+'/'+d.t,{...rest,p1:{...t.p1,hcp:d.h1===''?t.p1?.hcp:+d.h1},p2:{...t.p2,hcp:d.h2===''?t.p2?.hcp:+d.h2}},'Team updated')&&d.pin)await put('secrets/'+S.sid+'_'+d.t,{sid:S.sid,team:d.t,code:await hash(d.t+d.pin)},'PIN reset')}
